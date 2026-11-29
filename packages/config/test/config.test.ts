@@ -239,6 +239,34 @@ describe("transcription presets", () => {
   });
 });
 
+describe("transcription settings without a provider", () => {
+  it("errors on a key alone instead of ignoring it", () => {
+    const error = errorOf(() => loadConfig({ ...env, CLIPY_TRANSCRIBE_API_KEY: "sk-secret-123" }));
+    expect(error.message).toMatch(/Set CLIPY_TRANSCRIBE to/);
+    expect(error.message).not.toContain("sk-secret-123");
+  });
+
+  it("errors on a key alone when transcription is saved as none", () => {
+    saveConfig({ transcription: { kind: "none" } }, env);
+    const error = errorOf(() => loadConfig({ ...env, CLIPY_TRANSCRIBE_API_KEY: "sk-secret-123" }));
+    expect(error.message).toMatch(/Set CLIPY_TRANSCRIBE to/);
+    expect(error.message).not.toContain("sk-secret-123");
+  });
+
+  it("points a hosted model name at CLIPY_TRANSCRIBE", () => {
+    const error = errorOf(() => loadConfig({ ...env, CLIPY_TRANSCRIBE_MODEL: "whisper-1" }));
+    expect(error.message).toMatch(/english-fast, multilingual/);
+    expect(error.message).toMatch(/Set CLIPY_TRANSCRIBE to/);
+  });
+
+  it("still accepts a local model name alone", () => {
+    expect(loadConfig({ ...env, CLIPY_TRANSCRIBE_MODEL: "multilingual" }).transcription).toEqual({
+      kind: "local",
+      model: "multilingual",
+    });
+  });
+});
+
 describe("saveConfig", () => {
   it.skipIf(process.platform === "win32")("writes the file with mode 0600", () => {
     saveConfig({ model: { preset: "openrouter", apiKey: "sk-or" } }, env);

@@ -201,15 +201,21 @@ function resolveTranscription(stored: StoredTranscription | undefined, env: Node
     new ConfigError(
       `Transcription with ${who} needs an API key. Set CLIPY_TRANSCRIBE_API_KEY or "transcription.apiKey" (config file: ${path}).`,
     );
+  const keyIgnored = (mode: string) =>
+    new ConfigError(
+      `CLIPY_TRANSCRIBE_API_KEY is set, but transcription is ${mode}, so the key would be ignored. Set CLIPY_TRANSCRIBE to a provider (for example openai) to use it, or unset the key (config file: ${path}).`,
+    );
 
   switch (draft.kind) {
     case "none":
+      if (envKey) throw keyIgnored("turned off");
       return { kind: "none" };
     case "local": {
+      if (envKey) throw keyIgnored("local");
       const model = draft.model ?? "english-fast";
       if (!(LOCAL_TRANSCRIPTION_MODELS as readonly string[]).includes(model)) {
         throw new ConfigError(
-          `The local transcription model must be one of ${LOCAL_TRANSCRIPTION_MODELS.join(", ")} (CLIPY_TRANSCRIBE_MODEL or "transcription.model", config file: ${path}).`,
+          `The local transcription model must be one of ${LOCAL_TRANSCRIPTION_MODELS.join(", ")} (CLIPY_TRANSCRIBE_MODEL or "transcription.model", config file: ${path}). Set CLIPY_TRANSCRIBE to a provider (for example openai) to use a hosted model such as whisper-1.`,
         );
       }
       return { kind: "local", model: model as LocalTranscriptionModel };
