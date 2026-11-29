@@ -265,6 +265,29 @@ describe("transcription settings without a provider", () => {
       model: "multilingual",
     });
   });
+
+  it("errors on a key alone with a saved local setting", () => {
+    saveConfig({ transcription: { kind: "local", model: "multilingual" } }, env);
+    const error = errorOf(() => loadConfig({ ...env, CLIPY_TRANSCRIBE_API_KEY: "sk-secret-123" }));
+    expect(error.message).toMatch(/Set CLIPY_TRANSCRIBE to/);
+    expect(error.message).not.toContain("sk-secret-123");
+  });
+
+  it("errors on a hosted model name with a saved local setting", () => {
+    saveConfig({ transcription: { kind: "local" } }, env);
+    expect(errorOf(() => loadConfig({ ...env, CLIPY_TRANSCRIBE_MODEL: "whisper-1" })).message).toMatch(/Set CLIPY_TRANSCRIBE to/);
+  });
+
+  it("errors on a hosted model name when transcription is saved as none", () => {
+    saveConfig({ transcription: { kind: "none" } }, env);
+    expect(errorOf(() => loadConfig({ ...env, CLIPY_TRANSCRIBE_MODEL: "whisper-1" })).message).toMatch(/Set CLIPY_TRANSCRIBE to/);
+  });
+
+  it("errors on a key when CLIPY_TRANSCRIBE=none is explicit", () => {
+    const error = errorOf(() => loadConfig({ ...env, CLIPY_TRANSCRIBE: "none", CLIPY_TRANSCRIBE_API_KEY: "sk-secret-123" }));
+    expect(error.message).toMatch(/Set CLIPY_TRANSCRIBE to/);
+    expect(error.message).not.toContain("sk-secret-123");
+  });
 });
 
 describe("saveConfig", () => {

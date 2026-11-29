@@ -209,6 +209,11 @@ function resolveTranscription(stored: StoredTranscription | undefined, env: Node
   switch (draft.kind) {
     case "none":
       if (envKey) throw keyIgnored("turned off");
+      if (envModel && !(LOCAL_TRANSCRIPTION_MODELS as readonly string[]).includes(envModel)) {
+        throw new ConfigError(
+          `CLIPY_TRANSCRIBE_MODEL is set, but transcription is turned off, so it would be ignored. Set CLIPY_TRANSCRIBE to a provider (for example openai) to use it, or unset it (config file: ${path}).`,
+        );
+      }
       return { kind: "none" };
     case "local": {
       if (envKey) throw keyIgnored("local");
